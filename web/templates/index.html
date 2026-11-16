@@ -308,7 +308,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
             <path d="M36 2v22M36 48v22M2 36h22M48 36h22"/>
             <path d="M36 14v-3M36 61v-3M14 36h-3M61 36h-3" stroke-width="2"/>
           </svg>
-          <p class="ch-t">Load chamber</p>
+          <p class="ch-t" id="chTitle">Load chamber</p>
           <p class="ch-s" id="drop-limits">Drop files here or select to browse · max <span class="m">{{ max_files }}</span> files,
             <span class="m">{{ max_mb }}</span> MB per upload</p>
           <p class="ch-f" id="drop-formats"><span>Accepts</span> JPG · PNG · GIF · BMP · TIFF · DNG · WEBP · AVIF · HEIC · HEIF · SVG · PDF</p>
@@ -413,6 +413,7 @@ const cols = $('cols');
 const empty = $('empty');
 const tally = $('tally');
 const load = $('load');
+const chTitle = $('chTitle');
 const statusEl = $('status');
 const stateEl = $('state');
 const rail = $('rail');
@@ -482,6 +483,10 @@ function render() {
   cols.hidden = picked.length === 0;
   load.textContent = picked.length
     ? String(picked.length).padStart(2, '0') + ' loaded · ' + kb(total) : 'empty';
+  /* the chamber said LOAD CHAMBER with a full manifest beside it: say which state it is in,
+     and leave the drop/browse limits below as the capability line */
+  chTitle.textContent = picked.length ? 'Chamber loaded' : 'Load chamber';
+  chTitle.classList.toggle('is-loaded', picked.length > 0);
   updateTally();
   nukeBtn.disabled = busy || picked.length === 0;
   saveBtn.disabled = busy || picked.length !== 1;
