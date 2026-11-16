@@ -42,6 +42,10 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .status[data-tone=bad] .led { background: var(--red); box-shadow: 0 0 8px var(--red); }
 .status[data-tone=bad] b { color: var(--red); }
 .ver { font: 11px/1 var(--mono); color: var(--dim); letter-spacing: .12em; text-transform: uppercase; }
+.xlink { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--line2); border-radius: 3px;
+  font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); text-decoration: none;
+  transition: color .15s, border-color .15s; }
+.xlink:hover, .xlink:focus-visible { color: var(--amber); border-color: var(--amber); }
 .rail { height: 1px; position: relative; overflow: hidden; }
 .rail i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--amber); opacity: 0; }
 .rail[data-run="1"] i { width: 32%; opacity: 1; animation: sweep 1.5s cubic-bezier(.45,0,.55,1) infinite; }
@@ -122,7 +126,11 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
 .opt-t { display: block; font-size: 14px; }
 .opt-d { display: block; font-size: 12.5px; color: var(--dim); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.actions .btn-sec { flex: 0 0 auto; }
+.actions .btn-sec { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 9px; }
+.bi { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.howto { margin: 12px 0 0; font: 11.5px/1.65 var(--mono); color: var(--dim); }
+.howto b { color: var(--text); font-weight: 600; }
+.howto em { color: var(--amber); font-style: normal; }
 /* the purge actuator is the primary action: never let it shrink to a sliver.
    When the two secondary buttons leave less than 210px it wraps to its own row. */
 .actions .housing { flex: 1 1 210px; min-width: 0; }
@@ -236,6 +244,8 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
       <span class="led" aria-hidden="true"></span><span>STATE:</span><b id="state">IDLE</b>
     </p>
     <span class="ver">v{{ version }} · designer box</span>
+    <a class="xlink" href="http://designer-box.tail8ea96b.ts.net:8092/"
+       title="Image SEO Optimizer on this box — AI alt text, title, description and full EXIF for any image">Image SEO <span aria-hidden="true">&#8599;</span></a>
   </div>
   <div class="rail" id="rail" aria-hidden="true"><i></i></div>
 </header>
@@ -298,15 +308,28 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
       <div class="block">
         <span class="sub-l" aria-hidden="true">Actuation</span>
         <div class="actions">
-          <button id="inspect" class="btn-sec" type="button" disabled>Inspect</button>
-          <button id="savefile" class="btn-sec" type="button" disabled
-                  title="One file only · writes the nuked file straight to your downloads, no zip">Save file</button>
+          <button id="inspect" class="btn-sec" type="button" disabled aria-describedby="howto">
+            <svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.2-4.2"/></svg>
+            <span>Inspect</span>
+          </button>
+          <button id="savefile" class="btn-sec" type="button" disabled aria-describedby="howto"
+                  title="One file only — writes the nuked image straight to your downloads, no zip, no report">
+            <svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v5"/><path d="M9.8 14.2 12 16.5l2.2-2.3"/></svg>
+            <span>Save file</span>
+          </button>
           <div class="housing">
-            <button id="nuke" class="actuator" type="button" disabled>
-              <span class="act-led" aria-hidden="true"></span><span>Purge &amp; download</span>
+            <button id="nuke" class="actuator" type="button" disabled aria-describedby="howto">
+              <span class="act-led" aria-hidden="true"></span>
+              <svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 8v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M9 8V5h6v3"/><path d="M12 12v4.5"/><path d="M9.8 14.3 12 16.5l2.2-2.2"/></svg>
+              <span>Purge &amp; download</span>
             </button>
           </div>
         </div>
+        <p class="howto" id="howto">
+          <b>Inspect</b> reads metadata, changes nothing.
+          <b>Save file</b> writes <em>one</em> nuked image to your downloads: no zip, no report, the same strip.
+          <b>Purge &amp; download</b> purges one or many and returns a zip with <code>metanuke-report.json</code>.
+        </p>
         <p class="fault" id="fault" role="alert" hidden></p>
         <p class="note">Each output is re-opened and re-inspected after the purge; anything still carrying metadata is flagged as RESID, not OK.</p>
       </div>
