@@ -259,6 +259,19 @@ def index():
                            max_files=MAX_FILES, max_mb=MAX_UPLOAD_MB)
 
 
+@app.get("/fleetbar.js")
+def fleetbar():
+    """The shared fleet bar, copied verbatim from system/fleetbar/fleetbar.js in the vault.
+
+    Served from this app rather than a CDN or a second copy in the studio root, so the
+    page loads one file and the bar cannot drift from the vault source without a sha change.
+    """
+    path = Path(__file__).with_name("fleetbar.js")
+    resp = send_file(path, mimetype="application/javascript")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 @app.get("/healthz")
 def healthz():
     return jsonify(ok=True, version=__version__, formats=sorted(MetaNuke.SUPPORTED_FORMATS))

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -227,6 +227,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .rail[data-run="1"] i { width: 100%; transform: none; }
 }
+
 </style>
 </head>
 <body>
@@ -775,5 +776,7 @@ async function unzipJson(buffer, want) {
 syncNoise();
 render();
 </script>
+  <script src="/fleetbar.js" defer data-section="tools"></script>
+
 </body>
 </html>
