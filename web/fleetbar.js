@@ -78,16 +78,16 @@
         { label: 'Claims',      lan: 'http://192.168.0.48:8088/claims.html',      ts: 'http://builder' + TS + ':8088/claims.html' }
       ] },
     { id: 'architecture', label: 'Architecture', lan: 'http://192.168.0.48:8088/architecture.html',       ts: 'http://builder' + TS + ':8088/architecture.html' },
-    { id: 'design',       label: 'Design',       lan: 'http://192.168.0.166:8090/',                       ts: 'http://designer-box' + TS + ':8090/',
+    { id: 'design',       label: 'Design',       lan: 'http://192.168.0.166:8090/',                       ts: 'http://designer' + TS + ':8090/',
       /* The desk is the front door since 2026-11-14: log, links, live state. The tools it replaced are
          still served and still linked, one click down, but the desk is what a reader lands on. */
       sub: [
-        { label: 'Desk',           lan: 'http://192.168.0.166:8090/',                    ts: 'http://designer-box' + TS + ':8090/' },
-        { label: 'Canvas',         lan: 'http://192.168.0.166:8090/canvas/',             ts: 'http://designer-box' + TS + ':8090/canvas/' },
-        { label: 'Style registry', lan: 'http://192.168.0.166:8090/registry/',           ts: 'http://designer-box' + TS + ':8090/registry/' },
-        { label: 'Brand brains',   lan: 'http://192.168.0.166:8090/brands/',             ts: 'http://designer-box' + TS + ':8090/brands/' },
-        { label: 'Studio console', lan: 'http://192.168.0.166:8090/studio/',             ts: 'http://designer-box' + TS + ':8090/studio/' },
-        { label: 'Old hub',        lan: 'http://192.168.0.166:8090/system.html',          ts: 'http://designer-box' + TS + ':8090/system.html' }
+        { label: 'Desk',           lan: 'http://192.168.0.166:8090/',                    ts: 'http://designer' + TS + ':8090/' },
+        { label: 'Canvas',         lan: 'http://192.168.0.166:8090/canvas/',             ts: 'http://designer' + TS + ':8090/canvas/' },
+        { label: 'Style registry', lan: 'http://192.168.0.166:8090/registry/',           ts: 'http://designer' + TS + ':8090/registry/' },
+        { label: 'Brand brains',   lan: 'http://192.168.0.166:8090/brands/',             ts: 'http://designer' + TS + ':8090/brands/' },
+        { label: 'Studio console', lan: 'http://192.168.0.166:8090/studio/',             ts: 'http://designer' + TS + ':8090/studio/' },
+        { label: 'Old hub',        lan: 'http://192.168.0.166:8090/system.html',          ts: 'http://designer' + TS + ':8090/system.html' }
       ] },
     { id: 'agency',       label: 'Agency',       lan: 'http://192.168.0.40:3000/',                        ts: 'http://underdog-box' + TS + ':3000/' },
     { id: 'seo',          label: 'SEO',          lan: 'http://192.168.0.40:3001/',                        ts: 'http://underdog-box' + TS + ':3001/' },

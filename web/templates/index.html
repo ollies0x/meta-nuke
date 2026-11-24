@@ -290,7 +290,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
       <span class="led" aria-hidden="true"></span><span>STATE:</span><b id="state">IDLE</b>
     </p>
     <span class="ver">v{{ version }} · designer box</span>
-    <a class="xlink" href="http://designer-box.tail8ea96b.ts.net:8092/"
+    <a class="xlink" href="http://designer.tail8ea96b.ts.net:8092/"
        title="Image SEO Optimizer on this box — AI alt text, title, description and full EXIF for any image">Image SEO <span aria-hidden="true">&#8599;</span></a>
   </div>
   <div class="rail" id="rail" aria-hidden="true"><i></i></div>
@@ -311,7 +311,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
             <path d="M36 2v22M36 48v22M2 36h22M48 36h22"/>
             <path d="M36 14v-3M36 61v-3M14 36h-3M61 36h-3" stroke-width="2"/>
           </svg>
-          <p class="ch-t" id="chTitle">Load chamber</p>
+          <p class="ch-t" id="chTitle">Add your photos</p>
           <p class="ch-s" id="drop-limits">Drop files here or select to browse · max <span class="m">{{ max_files }}</span> files,
             <span class="m">{{ max_mb }}</span> MB per upload</p>
           <p class="ch-f" id="drop-formats"><span>Accepts</span> JPG · PNG · GIF · BMP · TIFF · DNG · WEBP · AVIF · HEIC · HEIF · SVG · PDF</p>
@@ -391,11 +391,11 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
       <span>Idx</span><span>File</span><span>Size</span><span>Findings · removed after purge</span>
     </div>
     <ol class="ledger" id="files" aria-label="Loaded files"></ol>
-    <p class="empty" id="empty">Chamber empty · load files in 01 · Intake</p>
+    <p class="empty" id="empty">Nothing here yet · add photos in 01</p>
   </section>
 </main>
 
-<footer class="foot">designer-box.tail8ea96b.ts.net · meta-nuke v{{ version }} · files never leave the
+<footer class="foot">designer.tail8ea96b.ts.net · meta-nuke v{{ version }} · files never leave the
   tailnet · Save file = one nuked file, Purge &amp; download = zip incl. metanuke-report.json</footer>
 
 <script>
@@ -488,7 +488,7 @@ function render() {
     ? String(picked.length).padStart(2, '0') + ' loaded · ' + kb(total) : 'empty';
   /* the chamber said LOAD CHAMBER with a full manifest beside it: say which state it is in,
      and leave the drop/browse limits below as the capability line */
-  chTitle.textContent = picked.length ? 'Chamber loaded' : 'Load chamber';
+  chTitle.textContent = picked.length ? 'Photos added' : 'Add your photos';
   chTitle.classList.toggle('is-loaded', picked.length > 0);
   updateTally();
   nukeBtn.disabled = busy || picked.length === 0;
@@ -826,7 +826,22 @@ async function unzipJson(buffer, want) {
 syncNoise();
 render();
 </script>
-  <script src="/fleetbar.js" defer data-section="tools"></script>
+  <script src="/fleetbar.js" defer data-section="design"></script>
+
+<style>
+.ud-tools{display:flex;justify-content:center;gap:10px;padding:7px 16px;font-family:ui-monospace,var(--ud-mono,monospace);
+font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.ud-tools a{color:inherit;opacity:.55;text-decoration:none;padding:2px 4px;border-radius:3px}
+.ud-tools a:hover{opacity:.9}
+.ud-tools a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.ud-tools span{opacity:.3}
+</style>
+<nav class="ud-tools" aria-label="Designer tools">
+<a href="http://designer.tail8ea96b.ts.net:8092/">Image optimizer</a><span>&middot;</span>
+<a href="http://designer.tail8ea96b.ts.net:8080/" aria-current="page">Meta Nuke</a><span>&middot;</span>
+<a href="http://designer.tail8ea96b.ts.net:8421/">image2phone</a>
+</nav>
+
 
 </body>
 </html>
