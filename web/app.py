@@ -272,6 +272,14 @@ def fleetbar():
     return resp
 
 
+@app.get("/ud-mobile.css")
+def ud_mobile():
+    """The bar links /ud-mobile.css at the site root; a 404 there is a console error on every page."""
+    resp = send_file(Path(__file__).with_name("ud-mobile.css"), mimetype="text/css")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 @app.get("/healthz")
 def healthz():
     return jsonify(ok=True, version=__version__, formats=sorted(MetaNuke.SUPPORTED_FORMATS))

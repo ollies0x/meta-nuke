@@ -117,6 +117,9 @@
        spans and buttons, which walked the right-hand controls 6 to 15px off the gutter and made the same bar
        measure differently per host (2026-11-17). Only the bar's structure is fixed here; its look is below. */
     + '#ud-fleetbar > *{margin:0!important;flex:0 0 auto}'
+    + '#ud-fleetbar :where(a,button,span){letter-spacing:normal;text-transform:none;word-spacing:normal}'
+    /* A page's bare button/a rule also sets tracking and case, which inheritance carries into the bar's
+       controls: image2phone's hardware-key style made More 67px wide instead of 55 (2026-11-24). */
     + '#ud-fleetbar > .fb-primary{flex:1 1 auto!important;min-width:0}'
     + '#ud-fleetbar a.fb-link{margin:0!important}'
     + '#ud-fleetbar > .fb-right{margin-left:auto!important}'

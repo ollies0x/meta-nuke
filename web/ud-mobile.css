@@ -1,0 +1,112 @@
+/* ud-mobile.css - the fleet's phone floor, loaded by every served page.
+ *
+ * Why: Ollie reads these pages on his phone. A seven-column table or one unbroken
+ * UUID used to widen the whole document, so every swipe moved the page and the
+ * layout fell apart. These rules touch overflow only - no colours, no type.
+ *
+ * A wide table becomes its own scroll box (the swipe moves the table, never the
+ * page); long tokens break inside the column instead of pushing it wider; bars and
+ * nav rows wrap instead of running off the edge.
+ *
+ * Measured, not assumed: bin/mobile-check.py renders each page at 390 and 360 px
+ * and fails a page that is wider than the screen it was asked for.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; }
+
+img, svg, video, iframe, canvas { max-width: 100%; height: auto; }
+
+/* A UUID, a path or a URL has no spaces to break on. Break inside the token. */
+p, li, a, code, kbd, samp, h1, h2, h3, h4, figcaption, dl, dt, dd {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+pre { max-width: 100%; overflow-x: auto; }
+
+@media (max-width: 640px) {
+  pre { white-space: pre-wrap; }
+
+  /* Dense table: keep the cells at their natural width and scroll the table box,
+     so the page body itself never moves sideways. !important because a generator's
+     own `table` rule otherwise wins by source order and puts the page back. */
+  table {
+    display: block !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  /* A narrow table wraps and fits the screen. A dense one (five or more columns) cannot,
+     so its cells keep their natural width and the table scrolls inside its own box
+     rather than squeezing every value into two letters per line. */
+  table th, table td {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    min-width: 0;
+  }
+  table:has(tr > :nth-child(5)) th, table:has(tr > :nth-child(5)) td {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+  }
+
+  /* A table whose cells carry a data-label becomes one card per row: every value keeps
+     its heading and nothing sits off the right edge waiting for a sideways swipe.
+     A generator opts in by writing data-label="<column heading>" on each td. */
+  table:has(td[data-label]) { display: block !important; }
+  table:has(td[data-label]) tr:has(th) { display: none !important; }
+  table:has(td[data-label]) tr {
+    display: block;
+    margin: 0 0 .75rem;
+    padding: .55rem .7rem;
+    border: 1px solid rgba(128, 128, 128, .35);
+    border-radius: 10px;
+  }
+  table:has(td[data-label]) td {
+    display: block;
+    padding: .3rem 0;
+    border: 0;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  table:has(td[data-label]) td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: .1rem;
+    font-size: .68rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: .55;
+  }
+
+  /* A fixed-width card or panel is capped at the screen instead of running past it. */
+  [class*="card"], [class*="panel"], [class*="tile"], [class*="box"] { max-width: 100%; }
+
+  /* Any grid is one column on a phone: a repeat(6,1fr) flow or a minmax(320px,1fr) card
+     grid is wider than the screen by design. This is harmless on elements that are not
+     grids, so it needs no list of class names to keep up to date. */
+  * { grid-template-columns: minmax(0, 1fr) !important; }
+
+  /* Toolbars, navs and flex rows wrap rather than overflow. Named by shape, because
+     a dozen generators give the same row a different class. */
+  header, nav, .bar, .top, .toolbar, .fbar, .fleet-bar, .row, .actions,
+  [class*="bar"], [class*="nav"], [class*="toolbar"], [class*="head"],
+  [class*="row"], [class*="actions"] {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  /* A flex or grid child refuses to be squeezed below its content unless told. */
+  .card, [class*="card"], main > *, .grid > *, [class*="col"] { min-width: 0; }
+
+  /* Nothing may claim a fixed width wider than the screen. */
+  [style*="width: 7"], [style*="width: 8"], [style*="width: 9"] { max-width: 100%; }
+
+  /* A link in running text measured 18-19px tall on a phone, against WCAG 2.5.8's 24px. One rule here
+     rather than twenty pages: the audit names any page that still has a smaller target. */
+  a { display: inline-block; min-height: 24px; line-height: 1.7; }
+
+  /* A control is a thumb target: the tab strips and the paste box buttons measured 32-38px. */
+  button, [role="button"], select, summary { min-height: 40px; }
+}
