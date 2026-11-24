@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Meta Nuke — designer box</title>
+<title>Meta Nuke — designer</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/static/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/static/icon-180.png">
@@ -276,6 +276,20 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
 </style>
 </head>
 <body>
+<style>
+.ud-tools{display:flex;justify-content:center;gap:10px;padding:8px 16px;font-family:ui-monospace,var(--ud-mono,monospace);
+font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.ud-tools a{color:inherit;opacity:.75;text-decoration:none;padding:2px 4px;border-radius:3px}
+.ud-tools a:hover{opacity:.9}
+.ud-tools a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.ud-tools span{opacity:.3}
+</style>
+<nav class="ud-tools" aria-label="Designer tools">
+<a href="http://designer.tail8ea96b.ts.net:8092/">Image optimizer</a><span>&middot;</span>
+<a href="http://designer.tail8ea96b.ts.net:8080/" aria-current="page">Meta Nuke</a><span>&middot;</span>
+<a href="http://designer.tail8ea96b.ts.net:8421/">image2phone</a>
+</nav>
+
 <header class="top">
   <div class="top-in">
     <h1 class="brand">
@@ -289,7 +303,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
     <p class="status" id="status" data-tone="idle" role="status" aria-live="polite">
       <span class="led" aria-hidden="true"></span><span>STATE:</span><b id="state">IDLE</b>
     </p>
-    <span class="ver">v{{ version }} · designer box</span>
+    <span class="ver">v{{ version }} · designer</span>
     <a class="xlink" href="http://designer.tail8ea96b.ts.net:8092/"
        title="Image SEO Optimizer on this box — AI alt text, title, description and full EXIF for any image">Image SEO <span aria-hidden="true">&#8599;</span></a>
   </div>
@@ -828,19 +842,6 @@ render();
 </script>
   <script src="/fleetbar.js" defer data-section="design"></script>
 
-<style>
-.ud-tools{display:flex;justify-content:center;gap:10px;padding:8px 16px;font-family:ui-monospace,var(--ud-mono,monospace);
-font-size:10px;letter-spacing:.12em;text-transform:uppercase}
-.ud-tools a{color:inherit;opacity:.75;text-decoration:none;padding:2px 4px;border-radius:3px}
-.ud-tools a:hover{opacity:.9}
-.ud-tools a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:3px}
-.ud-tools span{opacity:.3}
-</style>
-<nav class="ud-tools" aria-label="Designer tools">
-<a href="http://designer.tail8ea96b.ts.net:8092/">Image optimizer</a><span>&middot;</span>
-<a href="http://designer.tail8ea96b.ts.net:8080/" aria-current="page">Meta Nuke</a><span>&middot;</span>
-<a href="http://designer.tail8ea96b.ts.net:8421/">image2phone</a>
-</nav>
 
 
 </body>
