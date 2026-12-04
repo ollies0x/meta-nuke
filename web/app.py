@@ -55,12 +55,18 @@ def _header_list(values):
     return text.encode("ascii", "replace").decode("ascii")[:900]
 
 
-def _scan_bytes(path):
-    """Return labels for metadata blobs that live outside EXIF."""
+def _raw_head(path, limit=8 * 1024 * 1024):
+    """Bytes the blob scan and the XMP reader share; never the whole of a 300MB file."""
     try:
-        raw = Path(path).read_bytes()[: 4 * 1024 * 1024]
+        with open(path, "rb") as fh:
+            return fh.read(limit)
     except OSError:
-        return []
+        return b""
+
+
+def _scan_bytes(raw):
+    """Return labels for metadata blobs that live outside EXIF."""
+    raw = raw[: 4 * 1024 * 1024]
     hits = []
     if b"<x:xmpmeta" in raw or b"http://ns.adobe.com/xap" in raw:
         hits.append("XMP packet")
@@ -96,15 +102,25 @@ def _dms(value):
     return parts[0] + parts[1] / 60 + parts[2] / 3600 if len(parts) == 3 else None
 
 
-def _xmp_packet(path):
+def _xmp_packet(raw):
     """The raw XMP/RDF block, so the reader shows what is actually in the file."""
-    try:
-        raw = Path(path).read_bytes()
-    except OSError:
-        return None
     match = re.search(rb"<x:xmpmeta.*?</x:xmpmeta>", raw, re.S) or \
         re.search(rb"<rdf:RDF.*?</rdf:RDF>", raw, re.S)
     return _text(match.group(0).decode("utf-8", "replace")) if match else None
+
+
+def _ai_detail(raw):
+    """What the AI/C2PA flag actually matched, so the chip is not a dead end."""
+    hits = [(m, raw.count(m)) for m in AI_MARKERS if m in raw]
+    if not hits:
+        return None
+    lines = ["markers: " + ", ".join(f"{m.decode('utf-8', 'replace')} x{n}" for m, n in hits)]
+    source = re.search(rb"digitalSourceType\s*=\s*[\"']([^\"']{1,200})", raw, re.I)
+    if source:
+        lines.append("declared: " + source.group(1).decode("utf-8", "replace"))
+    if b"jumb" in raw:
+        lines.append("JUMBF box present: a C2PA manifest container is in this file")
+    return "\n".join(lines)
 
 
 def _describe_exif(path):
@@ -205,10 +221,14 @@ def describe(path):
         findings, flags = _describe_svg(path)
     else:
         findings, flags = _describe_exif(path)
-    xmp = _xmp_packet(path)
+    raw = _raw_head(path)
+    xmp = _xmp_packet(raw)
     if xmp:
         findings.append({"tag": "xmp packet", "value": xmp})
-    blob_hits = _scan_bytes(path)
+    ai = _ai_detail(raw)
+    if ai:
+        findings.append({"tag": "AI/C2PA provenance", "value": ai})
+    blob_hits = _scan_bytes(raw)
     flags = flags + blob_hits
     if any(f["tag"] in ("camera make", "camera model", "lens model") for f in findings):
         flags.append("camera identity")
@@ -402,7 +422,7 @@ def nuke():
                 "ok": bool(ok),
                 "message": _short(message, 160),
                 "before": {"flags": before["flags"], "findings_total": before["findings_total"],
-                           "bytes": before["bytes"]},
+                           "bytes": before["bytes"], "findings": before["findings"]},
                 "noise": noise,
             }
             if ok and dest.exists():
@@ -411,7 +431,8 @@ def nuke():
                 after = describe(dest)
                 entry["after"] = {"flags": after["flags"],
                                   "findings_total": after["findings_total"],
-                                  "bytes": after["bytes"], "file": dest.name}
+                                  "bytes": after["bytes"], "file": dest.name,
+                                  "findings": after["findings"]}
                 entry["residual"] = after["flags"]
             results.append(entry)
 
