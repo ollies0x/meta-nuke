@@ -77,39 +77,81 @@ def _scan_bytes(path):
     return hits
 
 
+def _text(value, limit=20000):
+    """Full value for the metadata reader, not the 64-char manifest summary."""
+    if isinstance(value, bytes):
+        if len(value) > 256:      # a thumbnail blob, not a readable string
+            return f"<{len(value)} bytes of binary>"
+        value = value.decode("utf-8", "replace")
+    text = str(value)
+    return text[:limit] + f"... [{len(text)} chars]" if len(text) > limit else text
+
+
+def _dms(value):
+    """EXIF GPS rational triplet to decimal degrees."""
+    try:
+        parts = [float(p) for p in value]
+    except (TypeError, ValueError):
+        return None
+    return parts[0] + parts[1] / 60 + parts[2] / 3600 if len(parts) == 3 else None
+
+
+def _xmp_packet(path):
+    """The raw XMP/RDF block, so the reader shows what is actually in the file."""
+    try:
+        raw = Path(path).read_bytes()
+    except OSError:
+        return None
+    match = re.search(rb"<x:xmpmeta.*?</x:xmpmeta>", raw, re.S) or \
+        re.search(rb"<rdf:RDF.*?</rdf:RDF>", raw, re.S)
+    return _text(match.group(0).decode("utf-8", "replace")) if match else None
+
+
 def _describe_exif(path):
     findings, flags = [], []
     try:
         with Image.open(path) as im:
             exif = im.getexif()
             for tag_id, value in exif.items():
-                label = CAMERA_TAGS.get(tag_id) or ExifTags.TAGS.get(tag_id, str(tag_id))
-                if isinstance(value, bytes):
+                if tag_id in (34665, 34853, 40965):   # IFD pointers, expanded below
                     continue
-                findings.append({"tag": label, "value": _short(value)})
-            if exif.get(GPS_IFD):
-                findings.append({"tag": "GPS", "value": "location block present"})
-                flags.append("GPS location")
-            try:
-                exif_ifd = exif.get_ifd(0x8769)
-                for tag_id, value in exif_ifd.items():
+                label = CAMERA_TAGS.get(tag_id) or ExifTags.TAGS.get(tag_id, str(tag_id))
+                findings.append({"tag": label, "value": _text(value)})
+            for ifd_id, prefix in ((0x8769, ""), (0xA005, "interop ")):
+                try:
+                    sub = exif.get_ifd(ifd_id)
+                except Exception:
+                    continue
+                for tag_id, value in sub.items():
                     label = CAMERA_TAGS.get(tag_id) or ExifTags.TAGS.get(tag_id, str(tag_id))
-                    if isinstance(value, bytes):
-                        continue
-                    findings.append({"tag": label, "value": _short(value)})
+                    findings.append({"tag": prefix + label, "value": _text(value)})
+            try:
+                gps = exif.get_ifd(GPS_IFD)
             except Exception:
-                pass
-            # PNG text chunks / iTXt
+                gps = {}
+            if gps:
+                for tag_id, value in gps.items():
+                    findings.append({"tag": "gps " + ExifTags.GPSTAGS.get(tag_id, str(tag_id)),
+                                     "value": _text(value)})
+                lat, lon = _dms(gps.get(2)), _dms(gps.get(4))
+                if lat is not None and lon is not None:
+                    if str(gps.get(1, "")).upper().startswith("S"):
+                        lat = -lat
+                    if str(gps.get(3, "")).upper().startswith("W"):
+                        lon = -lon
+                    findings.append({"tag": "gps position", "value": f"{lat:.6f}, {lon:.6f}"})
+                flags.append("GPS location")
+            # PNG text chunks / iTXt, and any comment the format exposes
             for key, value in (im.info or {}).items():
-                if key in ("icc_profile",):
-                    findings.append({"tag": "ICC profile", "value": "embedded"})
+                if key == "icc_profile":
+                    findings.append({"tag": "ICC profile", "value": f"embedded, {len(value)} bytes"})
                     flags.append("ICC profile")
                     continue
                 if key in ("exif", "dpi", "jfif", "jfif_version", "jfif_unit",
                            "jfif_density", "transparency", "gamma", "profile"):
                     continue
                 if isinstance(value, (bytes, str)):
-                    findings.append({"tag": f"text:{key}", "value": _short(value)})
+                    findings.append({"tag": f"text:{key}", "value": _text(value)})
     except Exception as exc:
         findings.append({"tag": "unreadable", "value": _short(exc)})
     return findings, flags
@@ -128,7 +170,13 @@ def _describe_pdf(path):
         doc = pymupdf.open(path)
         for key, value in (doc.metadata or {}).items():
             if value and key != "format":   # 'format' is the PDF version, not metadata
-                findings.append({"tag": f"pdf:{key}", "value": _short(value)})
+                findings.append({"tag": f"pdf:{key}", "value": _text(value)})
+        try:
+            xmp = doc.get_xml_metadata()
+        except Exception:
+            xmp = ""
+        if xmp:
+            findings.append({"tag": "pdf:xmp", "value": _text(xmp)})
         doc.close()
     except Exception as exc:
         findings.append({"tag": "unreadable", "value": _short(exc)})
@@ -157,6 +205,9 @@ def describe(path):
         findings, flags = _describe_svg(path)
     else:
         findings, flags = _describe_exif(path)
+    xmp = _xmp_packet(path)
+    if xmp:
+        findings.append({"tag": "xmp packet", "value": xmp})
     blob_hits = _scan_bytes(path)
     flags = flags + blob_hits
     if any(f["tag"] in ("camera make", "camera model", "lens model") for f in findings):
@@ -188,7 +239,7 @@ def describe(path):
         "name": path.name,
         "format": suffix.lstrip(".") or "?",
         "bytes": path.stat().st_size,
-        "findings": findings[:40],
+        "findings": findings,
         "findings_total": len(findings),
         "flags": clean,
     }

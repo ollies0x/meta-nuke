@@ -171,15 +171,15 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
 .opt input:focus-visible + .sw { outline: 2px solid var(--amber); outline-offset: 3px; }
 .opt-t { display: block; font-size: 14px; }
 .opt-d { display: block; font-size: 12.5px; color: var(--dim); }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.actions .btn-sec { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 9px; }
+/* three equal-width actions: he asked for equal, equal, equal. The primary
+   keeps its amber housing; the two secondaries match its width, not its gloss. */
+.actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.actions .btn-sec { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; font-size: 11px; letter-spacing: .1em; }
 .bi { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .howto { margin: 12px 0 0; font: 11.5px/1.65 var(--mono); color: var(--dim); }
 .howto b { color: var(--text); font-weight: 600; }
 .howto em { color: var(--amber); font-style: normal; }
-/* the purge actuator is the primary action: never let it shrink to a sliver.
-   When the two secondary buttons leave less than 210px it wraps to its own row. */
-.actions .housing { flex: 1 1 210px; min-width: 0; }
+.actions .housing { min-width: 0; }
 .btn-sec { min-height: 52px; padding: 0 20px; font: 600 12px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--text);
   background: transparent; border: 1px solid var(--line2); border-radius: 3px; cursor: pointer; transition: border-color .15s, color .15s; }
 .btn-sec:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
@@ -187,9 +187,9 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
 .housing { padding: 6px 6px 9px; border-radius: 4px; box-shadow: inset 0 2px 6px var(--housing-in);
   background: repeating-linear-gradient(-45deg, var(--housing-stripe) 0 6px, var(--housing-dark) 6px 12px); }
 .housing:has(:disabled) { background: repeating-linear-gradient(-45deg, var(--housing-off) 0 6px, var(--housing-dark) 6px 12px); }
-.actuator { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 14px;
-  font: 700 13px/1.15 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--act-ink); cursor: pointer;
-  white-space: nowrap;
+.actuator { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 8px;
+  font: 700 11px/1.25 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--act-ink); cursor: pointer;
+  text-align: center; white-space: normal; overflow-wrap: anywhere;
   border: 1px solid var(--act-edge); border-radius: 3px; background: linear-gradient(180deg, var(--act-hi), var(--amber-fill) 48%, var(--act-lo));
   box-shadow: var(--act-shadow);
   transform: translateY(-2px); transition: transform .07s, box-shadow .07s; }
@@ -212,7 +212,14 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
 .cols span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cols span:first-child, .row > .idx { overflow: visible; text-overflow: clip; }
 .ledger { list-style: none; margin: 0; padding: 0; }
-.row { padding-top: 12px; padding-bottom: 12px; align-items: start; grid-template-areas: "idx file size chips" ". msg msg msg"; }
+.row { padding-top: 12px; padding-bottom: 12px; align-items: start; grid-template-areas: "idx file size chips" ". msg msg msg" ". meta meta meta"; }
+.row.expandable { cursor: pointer; }
+.row.expandable:hover .name { text-decoration: underline dotted; text-underline-offset: 3px; }
+.row.expandable:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.meta { grid-area: meta; margin: 8px 0 0; padding: 10px 12px; max-height: 320px; overflow: auto;
+  background: var(--well); border: 1px solid var(--line); border-radius: 3px;
+  font: 11.5px/1.6 var(--mono); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.meta[hidden] { display: none; }
 .row + .row { border-top: 1px solid var(--line); }
 .row:last-child { border-bottom: 1px solid var(--line); }
 .idx { grid-area: idx; font: 12px/1.6 var(--mono); color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -254,7 +261,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
 @media (max-width: 640px) {
   .cols { display: none; }
   .row { grid-template-columns: 3ch minmax(0, 1fr); gap: 6px 10px; padding-right: 12px; padding-left: 10px;
-    grid-template-areas: "idx file" ". size" ". chips" ". msg"; }
+    grid-template-areas: "idx file" ". size" ". chips" ". msg" ". meta"; }
   .size { text-align: left; }
   .delta { display: inline; margin-left: 8px; }
   .chips:empty { display: none; }
@@ -262,10 +269,11 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 28px; display: grid
   .pb { padding: 14px 12px; }
   .ph { padding: 10px 12px; }
 }
+@media (max-width: 640px) {
+  .actions { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 440px) {
-  .actions { flex-direction: column; align-items: stretch; }
   .btn-sec { min-height: 44px; }
-  .actions .housing { flex: 0 0 auto; }
   .brand { letter-spacing: .16em; }
   .status { letter-spacing: .1em; }
 }
@@ -373,9 +381,9 @@ font-size:12px;letter-spacing:.06em;text-transform:uppercase}
             <span>Inspect</span>
           </button>
           <button id="savefile" class="btn-sec" type="button" disabled aria-describedby="howto"
-                  title="One file only — writes the nuked image straight to your downloads, no zip, no report">
+                  title="One file only — purges this file and writes it to your downloads under the same name, no zip, no report">
             <svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v5"/><path d="M9.8 14.2 12 16.5l2.2-2.3"/></svg>
-            <span>Save file</span>
+            <span>Purge &amp; save</span>
           </button>
           <div class="housing">
             <button id="nuke" class="actuator" type="button" disabled aria-describedby="howto">
@@ -386,8 +394,8 @@ font-size:12px;letter-spacing:.06em;text-transform:uppercase}
           </div>
         </div>
         <p class="howto" id="howto">
-          <b>Inspect</b> reads metadata, changes nothing.
-          <b>Save file</b> writes <em>one</em> nuked image to your downloads: no zip, no report, the same strip.
+          <b>Inspect</b> reads metadata, changes nothing: click a file row to read every field it carries.
+          <b>Purge &amp; save</b> writes <em>one</em> purged file to your downloads under the same name, so it replaces the copy you saved before: no zip, no report.
           <b>Purge &amp; download</b> purges one or many and returns a zip with <code>metanuke-report.json</code>.
         </p>
         <p class="fault" id="fault" role="alert" hidden></p>
@@ -410,7 +418,7 @@ font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 </main>
 
 <footer class="foot">designer.tail8ea96b.ts.net · meta-nuke v{{ version }} · files never leave the
-  tailnet · Save file = one nuked file, Purge &amp; download = zip incl. metanuke-report.json</footer>
+  tailnet · Purge &amp; save = one file under its own name, Purge &amp; download = zip incl. metanuke-report.json</footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -487,13 +495,35 @@ function render() {
     el.className = 'row';
     el.innerHTML = '<span class="idx"></span><div class="file"><span class="name"></span>' +
       '<span class="type"></span></div><span class="size"></span><div class="chips"></div>' +
-      '<p class="msg"><span class="code"></span><span class="text"></span></p>';
+      '<p class="msg"><span class="code"></span><span class="text"></span></p>' +
+      '<pre class="meta" hidden></pre>';
     el.querySelector('.idx').textContent = String(i + 1).padStart(2, '0');
     el.querySelector('.name').textContent = f.name;
     el.querySelector('.type').textContent = (f.format || ext(f.name)).toUpperCase();
     f.el = el;
     list.appendChild(el);
     paint(f);
+    const meta = el.querySelector('.meta');
+    const body = ((f.report && f.report.findings) || [])
+      .map(x => x.tag + ': ' + x.value).join('\n');
+    if (body) {
+      meta.textContent = body;
+      el.classList.add('expandable');
+      el.tabIndex = 0;
+      el.setAttribute('aria-expanded', 'false');
+      const toggle = () => {
+        meta.hidden = !meta.hidden;
+        el.setAttribute('aria-expanded', String(!meta.hidden));
+      };
+      el.addEventListener('click', ev => {
+        if (!ev.target.closest('button, a, input')) toggle();
+      });
+      el.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); }
+      });
+    } else {
+      meta.remove();
+    }
   });
   const total = picked.reduce((s, f) => s + f.size, 0);
   empty.hidden = picked.length > 0;
@@ -557,7 +587,9 @@ function paint(f) {
       text = r.message || 'nuked';
     } else if (typeof r.findings_total === 'number') {
       state = 'scan'; code = 'SCAN';
-      text = r.findings_total + ' metadata fields found';
+      text = r.findings_total
+        ? r.findings_total + ' metadata fields found · click the row to read them'
+        : 'no metadata fields found';
       if (r.flags && r.flags.length) r.flags.forEach(t => chip(chips, t, 'bad'));
       else if (r.findings_total === 0) chip(chips, 'clean', 'good');
     } else {
